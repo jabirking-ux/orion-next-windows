@@ -48,11 +48,12 @@ execute_process(
     OUTPUT_STRIP_TRAILING_WHITESPACE
     RESULT_VARIABLE _fetch_result
 )
-if(NOT _fetch_result EQUAL 0)
-    message(FATAL_ERROR "Failed to fetch pinned clang-cl via vcpkg.")
+if(_fetch_result EQUAL 0)
+    # vcpkg fetch prints the path on the last line
+    string(REGEX MATCH "[^\n]+$" CLANG_CL "${_clang_cl_output}")
+else()
+    find_program(CLANG_CL clang-cl REQUIRED)
 endif()
-# vcpkg fetch prints the path on the last line
-string(REGEX MATCH "[^\n]+$" CLANG_CL "${_clang_cl_output}")
 get_filename_component(CLANG_CL_DIR "${CLANG_CL}" DIRECTORY)
 vcpkg_add_to_path(PREPEND "${CLANG_CL_DIR}")
 set(ENV{CC} "${CLANG_CL}")
