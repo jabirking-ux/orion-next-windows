@@ -21,7 +21,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -42,19 +42,24 @@ jobs:
         shell: cmd
         run: call ci\update_core_module.cmd
 
-      - name: Build Release
+      - name: Build & Publish Release
         shell: cmd
-        run: call ci\build_release.cmd
+        run: call publish.bat
 
       - name: Package Release
         shell: pwsh
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
-          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          if (Test-Path "bin\Release") {
-            Compress-Archive -Path "bin\Release\*" -DestinationPath "dist\orion-next-windows-$tag.zip" -Force
+          if (Test-Path "publish\orion-win-$version.zip") {
+            Copy-Item "publish\orion-win-$version.zip" "dist\orion-next-windows-$version-win-x64.zip"
           }
+          if (Test-Path "publish\orion-win-$version\Orion.exe") {
+            Copy-Item "publish\orion-win-$version\Orion.exe" "dist\Orion.exe"
+          }
+          Get-ChildItem -Path . -Recurse -Include *.msix,*.msixbundle,*.appinstaller,*setup*.exe,*Setup*.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '\\dist\\' } |
+            ForEach-Object { Copy-Item $_.FullName "dist\$($_.Name)" -Force }
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
