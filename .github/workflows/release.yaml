@@ -51,6 +51,10 @@ jobs:
           path: vendor/cef
           key: cef-${{ runner.os }}-${{ hashFiles('vendor/CEF_VERSION', 'MSVC_VERSION') }}
 
+      - name: Fetch WebKit source
+        shell: cmd
+        run: call scripts\fetch_webkit_src.py.cmd
+
       - name: Install vcpkg packages
         shell: cmd
         run: call scripts\ensure_vcpkg.bat && call vsenv.bat && external\vcpkg\vcpkg.exe install --x-wait-for-lock
