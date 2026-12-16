@@ -1,28 +1,14 @@
-# Orion for Windows
+# Orion Next for Windows
 
-Orion is a web browser for Windows built on two interchangeable browser
-engines: **WebKit** and **CEF (Chromium/Blink)**. The engine is chosen at
-runtime, not at build time. The app pairs a native Windows UI with a
-cross-platform core shared with Orion for Linux (the `orion-linux` module).
+Orion Next for Windows is an active community fork and revival of the discontinued [kagisearch/orion-windows](https://github.com/kagisearch/orion-windows) browser.
 
-This repository is the public archive of the Windows browser. See the
-[Public archive](#public-archive) section below.
+Kagi ended development of Orion for Linux and Windows in October 2026 and open-sourced both under the Apache License 2.0 before shipping a Windows release. This repository continues that work with ongoing maintenance and binary releases.
 
-## Public archive
+The browser pairs a native C# / WinUI 3 frontend with two interchangeable engines — **WebKit** and **CEF (Chromium/Blink)** — selectable at runtime, backed by a C++ layer shared with `orion-linux`.
 
-Kagi ended development of Orion for Linux and Windows in October 2026 and
-open-sourced both so the community can carry them forward. This repository is
-that public release of the Windows browser. The planned Windows launch did not
-ship from Kagi; the code is here for the community to build on.
+Many core browsing features work, while several expected of a daily-driver browser are still missing or partial. See [Browser features](#browser-features) for the current status.
 
-Read the announcement for full details: [An Update on Orion for Linux and Windows](https://blog.kagi.com/update-orion-linux-windows)
-
-The code is released under the Apache License 2.0. Bundled third-party
-components keep their own licenses.
-
-Many core browsing features work, and several features expected of a
-production browser are still missing or partial. See
-[Browser features](#browser-features) for the current status.
+> Upstream announcement: [An Update on Orion for Linux and Windows](https://blog.kagi.com/update-orion-linux-windows)
 
 ## Architecture
 
