@@ -52,8 +52,8 @@ jobs:
           key: cef-${{ runner.os }}-${{ hashFiles('vendor/CEF_VERSION', 'MSVC_VERSION') }}
 
       - name: Install vcpkg packages
-        shell: bash
-        run: ./vcpkg.cmd install --x-wait-for-lock
+        shell: cmd
+        run: call scripts\ensure_vcpkg.bat && call vsenv.bat && external\vcpkg\vcpkg.exe install --x-wait-for-lock
 
       - name: Configure core module
         shell: cmd
