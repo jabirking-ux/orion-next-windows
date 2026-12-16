@@ -1,0 +1,65 @@
+---
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: '.python-version'
+
+      - name: Cache CEF
+        uses: actions/cache@v4
+        with:
+          path: vendor/cef
+          key: cef-${{ runner.os }}-${{ hashFiles('vendor/CEF_VERSION', 'MSVC_VERSION') }}
+
+      - name: Install vcpkg packages
+        shell: bash
+        run: ./vcpkg.cmd install --x-wait-for-lock
+
+      - name: Configure core module
+        shell: cmd
+        run: call ci\update_core_module.cmd
+
+      - name: Build Release
+        shell: cmd
+        run: call ci\build_release.cmd
+
+      - name: Package Release
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          if (Test-Path "bin\Release") {
+            Compress-Archive -Path "bin\Release\*" -DestinationPath "dist\orion-next-windows-$tag.zip" -Force
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
