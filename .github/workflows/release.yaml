@@ -72,7 +72,7 @@ jobs:
           mkdir -p external/vcpkg/downloads
           TARGET="external/vcpkg/downloads/webkit-src-${WEBKIT_REF}.tar.zst"
           if [ ! -f "$TARGET" ]; then
-            git clone --depth 1 https://github.com/WebKit/WebKit.git webkit-src
+            git -c core.longpaths=true clone --depth 1 https://github.com/WebKit/WebKit.git webkit-src
             tar --zstd -cf "$TARGET" webkit-src
             rm -rf webkit-src
           fi
