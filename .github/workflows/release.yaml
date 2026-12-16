@@ -20,8 +20,12 @@ jobs:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
 
-      - name: Init vcpkg submodule
-        run: git submodule update --init external/vcpkg
+      - name: Init vcpkg
+        shell: pwsh
+        run: |
+          if (-not (Test-Path external/vcpkg/bootstrap-vcpkg.bat)) {
+            git clone --depth 1 https://github.com/microsoft/vcpkg.git external/vcpkg
+          }
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
