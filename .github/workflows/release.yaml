@@ -13,12 +13,15 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      VCPKG_BINARY_SOURCES: clear
 
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Init vcpkg submodule
+        run: git submodule update --init external/vcpkg
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
