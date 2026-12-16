@@ -51,9 +51,23 @@ jobs:
           path: vendor/cef
           key: cef-${{ runner.os }}-${{ hashFiles('vendor/CEF_VERSION', 'MSVC_VERSION') }}
 
+      - name: Cache vcpkg_installed
+        uses: actions/cache@v4
+        with:
+          path: vcpkg_installed
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'MSVC_VERSION') }}
+
       - name: Fetch WebKit source
-        shell: cmd
-        run: call scripts\fetch_webkit_src.py.cmd
+        shell: bash
+        run: |
+          WEBKIT_REF=$(tr -d '[:space:]' < ports/webkit-win/WEBKIT_REF)
+          mkdir -p external/vcpkg/downloads
+          TARGET="external/vcpkg/downloads/webkit-src-${WEBKIT_REF}.tar.zst"
+          if [ ! -f "$TARGET" ]; then
+            curl -L "https://github.com/WebKit/WebKit/archive/${WEBKIT_REF}.tar.gz" -o webkit.tar.gz
+            gzip -dc webkit.tar.gz | zstd -T0 -o "$TARGET"
+            rm -f webkit.tar.gz
+          fi
 
       - name: Install vcpkg packages
         shell: cmd
