@@ -34,6 +34,7 @@ jobs:
           if (-not (Test-Path external/vcpkg/bootstrap-vcpkg.bat)) {
             git clone --depth 1 https://github.com/microsoft/vcpkg.git external/vcpkg
           }
+          Add-Content -Path external/vcpkg/triplets/x64-windows.cmake -Value "`nset(VCPKG_BUILD_TYPE release)"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
