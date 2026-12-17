@@ -2,6 +2,7 @@
   "name": "orion-windows",
   "version-string": "0.0.1",
   "dependencies": [
+    "expat",
     "webkit-win",
     "libuv",
     "libzip",
