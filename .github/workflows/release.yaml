@@ -82,8 +82,13 @@ jobs:
         shell: cmd
         run: call scripts\ensure_vcpkg.bat && call vsenv.bat && external\vcpkg\vcpkg.exe install --x-wait-for-lock
 
-      - name: Init orion-gtk submodule
-        run: git submodule update --init external/orion-gtk
+      - name: Init orion-gtk
+        shell: pwsh
+        run: |
+          if (-not (Test-Path external/orion-gtk/app/src/core_module/CMakeLists.txt)) {
+            if (Test-Path external/orion-gtk) { Remove-Item -Recurse -Force external/orion-gtk }
+            git clone --depth 1 https://github.com/kagisearch/orion-linux.git external/orion-gtk
+          }
 
       - name: Configure core module
         shell: cmd
