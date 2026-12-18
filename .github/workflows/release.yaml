@@ -82,6 +82,9 @@ jobs:
         shell: cmd
         run: call scripts\ensure_vcpkg.bat && call vsenv.bat && external\vcpkg\vcpkg.exe install --x-wait-for-lock
 
+      - name: Init orion-gtk submodule
+        run: git submodule update --init external/orion-gtk
+
       - name: Configure core module
         shell: cmd
         run: call ci\update_core_module.cmd
