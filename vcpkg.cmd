@@ -9,5 +9,5 @@ if not defined VCPKG_BINARY_SOURCES set "VCPKG_BINARY_SOURCES=clear;x-gcs,gs://k
 
 set VCPKG_FORCE_DOWNLOADED_BINARIES=1
 
-"%~dp0external\vcpkg\vcpkg.exe" %* --z-tool-data-file="%~dp0vcpkg-tools.json"
+"%~dp0external\vcpkg\vcpkg.exe" %*
 exit /b %errorlevel%
