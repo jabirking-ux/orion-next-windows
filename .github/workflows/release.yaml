@@ -46,6 +46,17 @@ jobs:
         with:
           python-version-file: '.python-version'
 
+      - name: Ensure vendor/CEF_VERSION
+        shell: pwsh
+        run: |
+          if (-not (Test-Path vendor/CEF_VERSION)) {
+            New-Item -ItemType Directory -Force -Path vendor | Out-Null
+            $idx = Invoke-RestMethod "https://cef-builds.spotifycdn.com/index.json"
+            $ver = ($idx.windows64.versions | Where-Object { $_.channel -eq 'stable' } | Select-Object -First 1).cef_version
+            Set-Content -Path vendor/CEF_VERSION -Value "official:$ver" -NoNewline
+            Write-Host "Set vendor/CEF_VERSION=official:$ver"
+          }
+
       - name: Cache CEF
         uses: actions/cache@v4
         with:
