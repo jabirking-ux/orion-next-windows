@@ -93,6 +93,16 @@ jobs:
         shell: cmd
         run: call scripts\ensure_vcpkg.bat && call vsenv.bat && external\vcpkg\vcpkg.exe install --x-wait-for-lock
 
+      - name: Patch rfl/view_t.hpp for MSVC 14.52
+        shell: pwsh
+        run: |
+          $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
+          if (Test-Path $f) {
+            $c = Get-Content $f -Raw
+            $c = $c -replace 'std::invoke_result_t<decltype\(\[\]\(auto&& _t\) \{ return to_view\(_t\); \}\), T>', 'decltype(to_view(std::declval<T>()))'
+            Set-Content -Path $f -Value $c -NoNewline
+          }
+
       - name: Init orion-gtk
         shell: pwsh
         run: |
@@ -109,6 +119,8 @@ jobs:
         shell: cmd
         run: |
           call vsenv.bat || exit /b 1
+          set INCLUDE=%CD%\vcpkg_installed\x64-windows\include;%INCLUDE%
+          set LIB=%CD%\vcpkg_installed\x64-windows\lib;%LIB%
           set /p VERSION=<VERSION
           set PUBLISH_DIR=publish\orion-win-%VERSION%
           set PUB_SRC=Orion\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\publish
