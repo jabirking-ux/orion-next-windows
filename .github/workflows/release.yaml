@@ -52,7 +52,19 @@ jobs:
           if (-not (Test-Path vendor/CEF_VERSION)) {
             New-Item -ItemType Directory -Force -Path vendor | Out-Null
             $idx = Invoke-RestMethod "https://cef-builds.spotifycdn.com/index.json"
-            $ver = ($idx.windows64.versions | Where-Object { $_.channel -eq 'stable' } | Select-Object -First 1).cef_version
+            $stable = $idx.windows64.versions | Where-Object { $_.channel -eq 'stable' }
+            $ver = $null
+            foreach ($v in $stable) {
+              $f = ($v.files | Where-Object { $_.type -eq 'minimal' } | Select-Object -First 1).name
+              if ($f) {
+                try {
+                  Invoke-WebRequest -Method Head "https://cef-builds.spotifycdn.com/$f" -UseBasicParsing | Out-Null
+                  $ver = $v.cef_version
+                  break
+                } catch {}
+              }
+            }
+            if (-not $ver) { $ver = ($stable | Select-Object -First 1).cef_version }
             Set-Content -Path vendor/CEF_VERSION -Value "official:$ver" -NoNewline
             Write-Host "Set vendor/CEF_VERSION=official:$ver"
           }
@@ -98,7 +110,7 @@ jobs:
         run: |
           $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
           if (Test-Path $f) {
-            python -c "p=r'$f'; s=open(p).read(); s2=s.replace('auto&&', 'const T&').replace('auto&', 'const T&'); open(p,'w').write(s2); print('Patched:', s != s2)"
+            python -c "import re; p=r'$f'; lines=open(p).readlines(); lines=[re.sub(r'\bauto\b', 'const T&', l) if 'decltype([' in l or 'auto' in l else l for l in lines]; open(p,'w').writelines(lines); print('Patched view_t.hpp')"
           }
 
       - name: Init orion-gtk
