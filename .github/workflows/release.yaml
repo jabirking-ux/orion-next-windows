@@ -98,9 +98,7 @@ jobs:
         run: |
           $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
           if (Test-Path $f) {
-            $c = Get-Content $f -Raw
-            $c = $c -replace 'std::invoke_result_t<decltype\(\[\]\(auto&& _t\) \{ return to_view\(_t\); \}\), T>', 'decltype(to_view(std::declval<T>()))'
-            Set-Content -Path $f -Value $c -NoNewline
+            python -c "p=r'$f'; s=open(p).read(); import re; s2=re.sub(r'std::invoke_result_t<[^>]*auto[^>]*,\s*T>', 'decltype(to_view(std::declval<T>()))', s); open(p,'w').write(s2); print('Patched:', s != s2)"
           }
 
       - name: Init orion-gtk
@@ -124,8 +122,8 @@ jobs:
           set /p VERSION=<VERSION
           set PUBLISH_DIR=publish\orion-win-%VERSION%
           set PUB_SRC=Orion\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\publish
-          msbuild Orion.slnx /t:Restore /p:Configuration=Release /p:Platform=x64 -maxCpuCount || exit /b 1
-          msbuild Orion.slnx /t:Publish /p:Configuration=Release /p:Platform=x64 /p:SelfContained=true /p:RuntimeIdentifier=win-x64 -maxCpuCount || exit /b 1
+          msbuild Orion.slnx /t:Restore /p:Configuration=Release /p:Platform=x64 /p:UseEnv=true -maxCpuCount || exit /b 1
+          msbuild Orion.slnx /t:Publish /p:Configuration=Release /p:Platform=x64 /p:SelfContained=true /p:RuntimeIdentifier=win-x64 /p:UseEnv=true -maxCpuCount || exit /b 1
           robocopy "%PUB_SRC%" %PUBLISH_DIR% /e /nfl /ndl /njh /njs /nc /ns
           if %errorlevel% geq 8 exit /b 1
           call scripts\check_publish_layout.py.cmd %PUBLISH_DIR% || exit /b 1
