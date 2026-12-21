@@ -98,7 +98,7 @@ jobs:
         run: |
           $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
           if (Test-Path $f) {
-            python -c "p=r'$f'; s=open(p).read(); import re; s2=re.sub(r'std::invoke_result_t<[^>]*auto[^>]*,\s*T>', 'decltype(to_view(std::declval<T>()))', s); open(p,'w').write(s2); print('Patched:', s != s2)"
+            python -c "p=r'$f'; s=open(p).read(); s2=s.replace('auto&&', 'const T&').replace('auto&', 'const T&'); open(p,'w').write(s2); print('Patched:', s != s2)"
           }
 
       - name: Init orion-gtk
@@ -119,6 +119,8 @@ jobs:
           call vsenv.bat || exit /b 1
           set INCLUDE=%CD%\vcpkg_installed\x64-windows\include;%INCLUDE%
           set LIB=%CD%\vcpkg_installed\x64-windows\lib;%LIB%
+          set CL=/I"%CD%\vcpkg_installed\x64-windows\include"
+          set LINK=/LIBPATH:"%CD%\vcpkg_installed\x64-windows\lib"
           set /p VERSION=<VERSION
           set PUBLISH_DIR=publish\orion-win-%VERSION%
           set PUB_SRC=Orion\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\publish
