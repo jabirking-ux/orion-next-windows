@@ -117,12 +117,6 @@ jobs:
         shell: cmd
         run: call ci\update_core_module.cmd
 
-      - name: Build OrionCoreGen
-        shell: cmd
-        run: |
-          call vsenv.bat || exit /b 1
-          msbuild OrionCoreGen\OrionCoreGen.vcxproj /p:Configuration=Release /p:Platform=x64 -maxCpuCount || exit /b 1
-
       - name: Patch rfl/view_t.hpp for MSVC 14.52
         shell: pwsh
         run: |
