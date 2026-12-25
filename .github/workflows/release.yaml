@@ -122,7 +122,7 @@ jobs:
         run: |
           $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
           if (Test-Path $f) {
-            python -c "import re; p=r'$f'; lines=open(p).readlines(); lines=[re.sub(r'\bauto\b', 'const T&', l) if 'decltype([' in l or 'auto' in l else l for l in lines]; open(p,'w').writelines(lines); print('Patched view_t.hpp')"
+            python -c "import re; p=r'$f'; s=open(p).read(); s2=re.sub(r'std::invoke_result_t<decltype\(\[.*?\]\(.*?\)\s*\{.*?\}\),\s*T>', 'decltype(to_view(std::declval<T>()))', s, flags=re.S); open(p,'w').write(s2); print('Patched view_t.hpp:', s != s2)"
           }
 
       - name: Build & Publish Release
