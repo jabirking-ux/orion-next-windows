@@ -128,6 +128,8 @@ jobs:
       - name: Build & Publish Release
         shell: cmd
         run: |
+          echo @exit /b 0 > noenv_update_core_module.bat
+          echo @exit /b 0 > cef.py.cmd
           call vsenv.bat || exit /b 1
           set INCLUDE=%CD%\vcpkg_installed\x64-windows\include;%INCLUDE%
           set LIB=%CD%\vcpkg_installed\x64-windows\lib;%LIB%
