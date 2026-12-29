@@ -122,7 +122,7 @@ jobs:
         run: |
           $f = "vcpkg_installed/x64-windows/include/rfl/view_t.hpp"
           if (Test-Path $f) {
-            python -c "import re; p=r'$f'; s=open(p).read(); s2=re.sub(r'template\s*<[^>]+>\s*using\s+view_t\s*=.*?;', 'namespace internal { template <class T> auto view_t_helper(T&& t) -> decltype(to_view(t)); }\ntemplate <class T, class... Ps>\nusing view_t = decltype(internal::view_t_helper<T>(std::declval<T>()));', s, flags=re.S); open(p,'w').write(s2); print('Patched view_t.hpp:', s != s2)"
+            python -c "import re; p=r'$f'; s=open(p).read(); s2=re.sub(r'template\s*<[^>]+>\s*using\s+view_t\s*=.*?;', 'namespace internal { template <class T, class... Ps> auto view_t_helper(T&& t) -> decltype(to_view<Ps...>(t)); }\ntemplate <class T, class... Ps>\nusing view_t = decltype(internal::view_t_helper<T, Ps...>(std::declval<T>()));', s, flags=re.S); open(p,'w').write(s2); print('Patched view_t.hpp:', s != s2)"
           }
 
       - name: Build & Publish Release
